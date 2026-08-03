@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Star, GitFork, BookOpen, Terminal, Sparkles } from 'lucide-react';
+import { Star, GitFork, BookOpen, Terminal, Sparkles, ExternalLink } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { portfolioData } from '../data/portfolioData';
 import { GithubIcon as Github } from '../components/BrandIcons';
@@ -10,36 +10,79 @@ export default function GitHubDashboard() {
   const { github } = portfolioData;
   const [liveStats, setLiveStats] = useState(github.stats);
   const [liveRepos, setLiveRepos] = useState(github.pinnedRepos);
+  const [liveCommits, setLiveCommits] = useState(github.recentCommits);
+  const [activityDates, setActivityDates] = useState([]);
+  const [isLive, setIsLive] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Attempt to fetch live GitHub stats on mount (with fallback to central portfolioData)
+  const formatRelativeDate = (dateString) => {
+    const diffMs = Date.now() - new Date(dateString).getTime();
+    const diffHours = Math.max(1, Math.floor(diffMs / (1000 * 60 * 60)));
+    if (diffHours < 24) return `${diffHours} hours ago`;
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffDays === 1) return 'Yesterday';
+    if (diffDays < 30) return `${diffDays} days ago`;
+    return new Date(dateString).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  };
+
+  const normalizeRepo = (repo) => ({
+    name: repo.name,
+    desc: repo.description || 'GitHub repository',
+    language: repo.language || 'Code',
+    stars: repo.stargazers_count ?? repo.stars ?? 0,
+    forks: repo.forks_count ?? 0,
+    url: repo.html_url
+  });
+
+  // Fetch public GitHub data with portfolioData as the offline/rate-limit fallback.
   useEffect(() => {
     const fetchGitHubData = async () => {
       if (!github.username) return;
       setIsLoading(true);
+      setIsLive(false);
       try {
-        // Fetch user info
-        const userRes = await fetch(`https://api.github.com/users/${github.username}`);
-        if (userRes.ok) {
-          const userData = await userRes.json();
-          
-          // Fetch user repos to get stars
-          const reposRes = await fetch(`https://api.github.com/users/${github.username}/repos?per_page=100`);
-          let totalStars = 0;
-          if (reposRes.ok) {
-            const reposData = await reposRes.json();
-            totalStars = reposData.reduce((acc, repo) => acc + repo.stargazers_count, 0);
-          }
+        const [userRes, reposRes, eventsRes] = await Promise.all([
+          fetch(`https://api.github.com/users/${github.username}`),
+          fetch(`https://api.github.com/users/${github.username}/repos?per_page=100&sort=updated&type=owner`),
+          fetch(`https://api.github.com/users/${github.username}/events/public?per_page=100`)
+        ]);
 
-          setLiveStats({
-            stars: totalStars || github.stats.stars,
-            followers: userData.followers || github.stats.followers,
-            repos: userData.public_repos || github.stats.repos,
-            yearsCoding: github.stats.yearsCoding,
-            currentActivity: github.stats.currentActivity,
-            contributionsCount: `${userData.public_repos * 12 + 200} commits this year (API)`
-          });
+        if (!userRes.ok || !reposRes.ok) {
+          throw new Error('GitHub API request failed');
         }
+
+        const userData = await userRes.json();
+        const reposData = await reposRes.json();
+        const eventsData = eventsRes.ok ? await eventsRes.json() : [];
+        const totalStars = reposData.reduce((acc, repo) => acc + repo.stargazers_count, 0);
+        const totalForks = reposData.reduce((acc, repo) => acc + repo.forks_count, 0);
+        const pushEvents = eventsData.filter((event) => event.type === 'PushEvent');
+        const recentCommits = pushEvents
+          .flatMap((event) =>
+            (event.payload?.commits || []).map((commit) => ({
+              msg: commit.message.split('\n')[0],
+              date: formatRelativeDate(event.created_at),
+              repo: event.repo?.name,
+              url: `https://github.com/${event.repo?.name}/commit/${commit.sha}`
+            }))
+          )
+          .slice(0, 5);
+
+        setLiveStats({
+          stars: totalStars,
+          followers: userData.followers,
+          repos: userData.public_repos,
+          yearsCoding: github.stats.yearsCoding,
+          currentActivity: reposData[0]
+            ? `Recently updated ${reposData[0].name}`
+            : github.stats.currentActivity,
+          contributionsCount: `${pushEvents.length} public push events recently`,
+          forks: totalForks
+        });
+        setLiveRepos(reposData.slice(0, 4).map(normalizeRepo));
+        setLiveCommits(recentCommits.length ? recentCommits : github.recentCommits);
+        setActivityDates(eventsData.map((event) => event.created_at));
+        setIsLive(true);
       } catch (err) {
         console.warn("GitHub API rate limited or offline. Using cached data.", err);
       } finally {
@@ -50,20 +93,31 @@ export default function GitHubDashboard() {
     fetchGitHubData();
   }, [github]);
 
-  // Generate a mock contributions map grid (24 cols x 7 rows)
-  const heatmapGrid = [];
-  for (let i = 0; i < 7; i++) {
-    const row = [];
-    for (let j = 0; j < 24; j++) {
-      let level = 0;
-      const rand = Math.random();
-      if (rand > 0.85) level = 3;
-      else if (rand > 0.65) level = 2;
-      else if (rand > 0.35) level = 1;
-      row.push(level);
-    }
-    heatmapGrid.push(row);
-  }
+  const heatmapGrid = useMemo(() => {
+    const columns = 24;
+    const rows = 7;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const counts = new Map();
+
+    activityDates.forEach((dateString) => {
+      const key = new Date(dateString).toISOString().slice(0, 10);
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+
+    return Array.from({ length: rows }, (_, rowIdx) =>
+      Array.from({ length: columns }, (_, colIdx) => {
+        const dayOffset = (columns - 1 - colIdx) * rows + (rows - 1 - rowIdx);
+        const day = new Date(today);
+        day.setDate(today.getDate() - dayOffset);
+        const count = counts.get(day.toISOString().slice(0, 10)) || 0;
+        if (count >= 4) return 3;
+        if (count >= 2) return 2;
+        if (count >= 1) return 1;
+        return 0;
+      })
+    );
+  }, [activityDates]);
 
   const getHeatmapColor = (level) => {
     switch (level) {
@@ -122,7 +176,7 @@ export default function GitHubDashboard() {
                   Contribution Activity
                 </h3>
                 <span className="text-[10px] font-mono text-primary/70 bg-primary/5 px-2 py-0.5 border border-primary/10 rounded">
-                  {liveStats.contributionsCount}
+                  {isLoading ? 'Syncing GitHub...' : liveStats.contributionsCount}
                 </span>
               </div>
 
@@ -161,8 +215,11 @@ export default function GitHubDashboard() {
             {/* Pinned Repos Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {liveRepos.map((repo) => (
-                <div
+                <a
                   key={repo.name}
+                  href={repo.url || `https://github.com/${github.username}/${repo.name}`}
+                  target="_blank"
+                  rel="noreferrer"
                   onMouseEnter={() => setCursorType('hover')}
                   onMouseLeave={() => setCursorType('default')}
                   className="glass-panel p-5 rounded-2xl border border-border hover:border-primary/25 cursor-none text-left flex flex-col justify-between group"
@@ -173,8 +230,9 @@ export default function GitHubDashboard() {
                         <BookOpen className="w-3.5 h-3.5 mr-2 text-primary" />
                         {repo.name}
                       </h4>
-                      <span className="text-[10px] font-mono text-muted-text">
+                      <span className="text-[10px] font-mono text-muted-text flex items-center">
                         {repo.language}
+                        <ExternalLink className="w-3 h-3 ml-1 text-primary/70" />
                       </span>
                     </div>
                     <p className="text-xs text-secondary-text line-clamp-2 leading-relaxed mb-4">
@@ -189,10 +247,10 @@ export default function GitHubDashboard() {
                     </span>
                     <span className="flex items-center">
                       <GitFork className="w-3 h-3 mr-1 text-primary" />
-                      Fork
+                      {repo.forks ?? 0} forks
                     </span>
                   </div>
-                </div>
+                </a>
               ))}
             </div>
 
@@ -216,8 +274,8 @@ export default function GitHubDashboard() {
                 <span className="text-xl font-display font-bold text-white">{liveStats.repos}</span>
               </div>
               <div className="p-3 bg-secondary-bg/40 border border-border rounded-xl">
-                <span className="text-[10px] font-mono text-muted-text block mb-1">Years Coding</span>
-                <span className="text-xl font-display font-bold text-white">{liveStats.yearsCoding}</span>
+                <span className="text-[10px] font-mono text-muted-text block mb-1">Status</span>
+                <span className="text-xl font-display font-bold text-white">{isLive ? 'Live' : 'Cached'}</span>
               </div>
 
               {/* Current Activity details */}
@@ -239,18 +297,26 @@ export default function GitHubDashboard() {
               </h3>
               
               <div className="space-y-4">
-                {github.recentCommits.map((commit, idx) => (
-                  <div key={idx} className="flex items-start space-x-3 text-xs">
+                {liveCommits.map((commit, idx) => (
+                  <a
+                    key={`${commit.msg}-${idx}`}
+                    href={commit.url || `https://github.com/${github.username}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-start space-x-3 text-xs group"
+                    onMouseEnter={() => setCursorType('hover')}
+                    onMouseLeave={() => setCursorType('default')}
+                  >
                     <span className="w-1.5 h-1.5 rounded-full bg-primary/70 mt-1.5 flex-shrink-0" />
                     <div>
-                      <p className="text-secondary-text leading-relaxed font-mono">
+                      <p className="text-secondary-text group-hover:text-white transition-colors leading-relaxed font-mono">
                         {commit.msg}
                       </p>
                       <span className="text-[9px] text-muted-text/80 mt-0.5 block">
-                        {commit.date}
+                        {commit.repo ? `${commit.repo} · ${commit.date}` : commit.date}
                       </span>
                     </div>
-                  </div>
+                  </a>
                 ))}
               </div>
             </div>
