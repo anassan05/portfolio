@@ -31,27 +31,27 @@ export default function About() {
               {profile.bio}
             </p>
             <p className="text-sm sm:text-base text-muted-text leading-relaxed">
-              Equipped with a solid foundation in software architecture and statistical analysis, I focus on building optimized machine learning models and robust pipelines. I believe technology should not only be highly functional but also intuitive and visually stunning.
+              With a foundation in machine learning, data structures, and design thinking, I enjoy solving everyday problems through useful software. I combine an engineer's problem-solving mindset with a designer's eye for simple, user-centered interfaces.
             </p>
 
             {/* Core Values grid */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
               <div className="p-4 rounded-xl bg-card-bg/50 border border-border space-y-2">
                 <Code2 className="w-5 h-5 text-primary" />
-                <h4 className="text-xs font-mono font-bold text-white uppercase">Model Tuning</h4>
-                <p className="text-[11px] text-muted-text leading-snug">Optimizing deep architectures for low-latency inference.</p>
+                <h4 className="text-xs font-mono font-bold text-white uppercase">Programming</h4>
+                <p className="text-[11px] text-muted-text leading-snug">Building with Python, Java, and practical application logic.</p>
               </div>
 
               <div className="p-4 rounded-xl bg-card-bg/50 border border-border space-y-2">
                 <Cpu className="w-5 h-5 text-secondary" />
-                <h4 className="text-xs font-mono font-bold text-white uppercase">AI Pipelines</h4>
-                <p className="text-[11px] text-muted-text leading-snug">Building RAG systems and semantic search pipelines.</p>
+                <h4 className="text-xs font-mono font-bold text-white uppercase">AI & Vision</h4>
+                <p className="text-[11px] text-muted-text leading-snug">Exploring ML frameworks, OpenCV, and intelligent project ideas.</p>
               </div>
 
               <div className="p-4 rounded-xl bg-card-bg/50 border border-border space-y-2">
                 <ShieldCheck className="w-5 h-5 text-primary" />
-                <h4 className="text-xs font-mono font-bold text-white uppercase">Data Analytics</h4>
-                <p className="text-[11px] text-muted-text leading-snug">Extracting statistical insights and validating feature indexes.</p>
+                <h4 className="text-xs font-mono font-bold text-white uppercase">UI/UX</h4>
+                <p className="text-[11px] text-muted-text leading-snug">Designing clear user flows in Figma with a user-first mindset.</p>
               </div>
             </div>
           </div>
@@ -84,7 +84,7 @@ export default function About() {
                   Mohammed Anas
                 </div>
                 <div className="text-[10px] text-primary/70">
-                  AI/ML Engineer
+                  AI&DS Developer
                 </div>
                 <div className="text-[9px] text-muted-text">
                   Open to opportunities

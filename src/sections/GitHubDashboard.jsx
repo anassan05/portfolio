@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Star, GitFork, BookOpen, Terminal, Sparkles, ExternalLink } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { portfolioData } from '../data/portfolioData';
 import { GithubIcon as Github } from '../components/BrandIcons';
+
+const repoKey = (repo) => (repo.url || repo.name || '').toLowerCase();
 
 export default function GitHubDashboard() {
   const { setCursorType } = useApp();
@@ -25,14 +26,35 @@ export default function GitHubDashboard() {
     return new Date(dateString).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   };
 
-  const normalizeRepo = (repo) => ({
+  const normalizeRepo = useCallback((repo) => ({
     name: repo.name,
     desc: repo.description || 'GitHub repository',
     language: repo.language || 'Code',
     stars: repo.stargazers_count ?? repo.stars ?? 0,
     forks: repo.forks_count ?? 0,
-    url: repo.html_url
-  });
+    url: repo.html_url || repo.url
+  }), []);
+
+  const mergeWithPinnedRepos = useCallback((repos) => {
+    const normalizedRepos = repos.map(normalizeRepo);
+    const liveByName = new Map(normalizedRepos.map((repo) => [repo.name.toLowerCase(), repo]));
+    const liveByUrl = new Map(normalizedRepos.map((repo) => [repoKey(repo), repo]));
+
+    const pinnedFirst = github.pinnedRepos.map((pinnedRepo) => {
+      const liveMatch = liveByUrl.get(repoKey(pinnedRepo)) || liveByName.get(pinnedRepo.name.toLowerCase());
+      return {
+        ...pinnedRepo,
+        ...liveMatch,
+        desc: liveMatch?.desc && liveMatch.desc !== 'GitHub repository' ? liveMatch.desc : pinnedRepo.desc,
+        url: pinnedRepo.url || liveMatch?.url
+      };
+    });
+
+    const pinnedKeys = new Set(pinnedFirst.flatMap((repo) => [repo.name.toLowerCase(), repoKey(repo)]));
+    const remainingRepos = normalizedRepos.filter((repo) => !pinnedKeys.has(repo.name.toLowerCase()) && !pinnedKeys.has(repoKey(repo)));
+
+    return [...pinnedFirst, ...remainingRepos].slice(0, 4);
+  }, [github.pinnedRepos, normalizeRepo]);
 
   // Fetch public GitHub data with portfolioData as the offline/rate-limit fallback.
   useEffect(() => {
@@ -79,9 +101,9 @@ export default function GitHubDashboard() {
           contributionsCount: `${pushEvents.length} public push events recently`,
           forks: totalForks
         });
-        setLiveRepos(reposData.slice(0, 4).map(normalizeRepo));
+        setLiveRepos(mergeWithPinnedRepos(reposData));
         setLiveCommits(recentCommits.length ? recentCommits : github.recentCommits);
-        setActivityDates(eventsData.map((event) => event.created_at));
+        setActivityDates(eventsData.length ? eventsData.map((event) => event.created_at) : reposData.map((repo) => repo.updated_at).filter(Boolean));
         setIsLive(true);
       } catch (err) {
         console.warn("GitHub API rate limited or offline. Using cached data.", err);
@@ -91,7 +113,7 @@ export default function GitHubDashboard() {
     };
 
     fetchGitHubData();
-  }, [github]);
+  }, [github, mergeWithPinnedRepos]);
 
   const heatmapGrid = useMemo(() => {
     const columns = 24;
@@ -297,7 +319,7 @@ export default function GitHubDashboard() {
               </h3>
               
               <div className="space-y-4">
-                {liveCommits.map((commit, idx) => (
+                {liveCommits.length > 0 ? liveCommits.map((commit, idx) => (
                   <a
                     key={`${commit.msg}-${idx}`}
                     href={commit.url || `https://github.com/${github.username}`}
@@ -317,7 +339,11 @@ export default function GitHubDashboard() {
                       </span>
                     </div>
                   </a>
-                ))}
+                )) : (
+                  <p className="text-xs text-secondary-text leading-relaxed">
+                    No public recent commits found from GitHub events.
+                  </p>
+                )}
               </div>
             </div>
 

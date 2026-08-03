@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Lock } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { portfolioData } from '../data/portfolioData';
 
@@ -9,7 +9,7 @@ export default function Projects() {
   const { projects } = portfolioData;
   const [activeFilter, setActiveFilter] = useState('All');
 
-  const categories = ['All', 'Artificial Intelligence & NLP', 'Machine Learning & Analytics'];
+  const categories = ['All', ...new Set(projects.map((project) => project.category))];
 
   const filteredProjects = activeFilter === 'All'
     ? projects
@@ -29,10 +29,10 @@ export default function Projects() {
             Projects
           </span>
           <h2 className="text-3xl md:text-5xl font-display font-bold text-white tracking-tight">
-            Selected Work
+            Projects
           </h2>
           <p className="text-secondary-text text-sm sm:text-base leading-relaxed max-w-xl">
-            A minimalist record of developed artificial intelligence models, NLP pipelines, and analytics systems.
+            Resume-backed projects across AI, computer vision, Java applications, IoT concepts, and UI/UX design.
           </p>
         </div>
 
@@ -102,15 +102,24 @@ export default function Projects() {
 
                 {/* Right side: Action Link */}
                 <div className="sm:self-center">
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-border text-secondary-text hover:text-primary hover:border-primary/45 bg-dark-bg/45 group-hover:bg-primary group-hover:text-dark-bg group-hover:scale-105 transition-all duration-300"
-                    title="View Repository"
-                  >
-                    <ArrowUpRight className="w-5 h-5" />
-                  </a>
+                  {project.github ? (
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-border text-secondary-text hover:text-primary hover:border-primary/45 bg-dark-bg/45 group-hover:bg-primary group-hover:text-dark-bg group-hover:scale-105 transition-all duration-300"
+                      title="View Repository"
+                    >
+                      <ArrowUpRight className="w-5 h-5" />
+                    </a>
+                  ) : (
+                    <span
+                      className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-border text-muted-text bg-dark-bg/45"
+                      title="Repository link not published"
+                    >
+                      <Lock className="w-4 h-4" />
+                    </span>
+                  )}
                 </div>
               </motion.div>
             ))}

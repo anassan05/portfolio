@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { GitCommit, Clock, FolderOpen, Rocket } from 'lucide-react';
+import { Star, Users, FolderOpen, Rocket } from 'lucide-react';
+import { portfolioData } from '../data/portfolioData';
 
 // Count-up animation triggered on scroll into view
 function AnimatedNumber({ value, duration = 1500 }) {
@@ -16,6 +17,11 @@ function AnimatedNumber({ value, duration = 1500 }) {
 
     if (isNaN(target)) {
       setCount(value);
+      return;
+    }
+
+    if (target === 0) {
+      setCount(0);
       return;
     }
 
@@ -42,42 +48,72 @@ function AnimatedNumber({ value, duration = 1500 }) {
   );
 }
 
-const stats = [
-  {
-    id: 'commits',
-    label: 'Commits This Year',
-    value: 1248,
-    suffix: '+',
-    icon: GitCommit,
-    description: 'Active contributions across repositories'
-  },
-  {
-    id: 'years',
-    label: 'Years of Coding',
-    value: 5,
-    suffix: '+',
-    icon: Clock,
-    description: 'Building software since 2021'
-  },
-  {
-    id: 'open-source',
-    label: 'Open-Source Projects',
-    value: 7,
-    suffix: '',
-    icon: FolderOpen,
-    description: 'Public repositories and tools'
-  },
-  {
-    id: 'shipped',
-    label: 'Projects Shipped',
-    value: 10,
-    suffix: '+',
-    icon: Rocket,
-    description: 'Production-ready applications'
-  }
-];
-
 export default function Stats() {
+  const { github, projects } = portfolioData;
+  const [githubStats, setGithubStats] = useState(github.stats);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const [userRes, reposRes] = await Promise.all([
+          fetch(`https://api.github.com/users/${github.username}`),
+          fetch(`https://api.github.com/users/${github.username}/repos?per_page=100&type=owner`)
+        ]);
+
+        if (!userRes.ok || !reposRes.ok) return;
+
+        const userData = await userRes.json();
+        const reposData = await reposRes.json();
+
+        setGithubStats({
+          ...github.stats,
+          followers: userData.followers,
+          repos: userData.public_repos,
+          stars: reposData.reduce((total, repo) => total + repo.stargazers_count, 0)
+        });
+      } catch (err) {
+        console.warn('Unable to sync GitHub stats. Showing verified resume fallback data.', err);
+      }
+    };
+
+    fetchStats();
+  }, [github]);
+
+  const stats = [
+    {
+      id: 'followers',
+      label: 'GitHub Followers',
+      value: githubStats.followers,
+      suffix: '',
+      icon: Users,
+      description: 'Live public GitHub profile count'
+    },
+    {
+      id: 'stars',
+      label: 'GitHub Stars',
+      value: githubStats.stars,
+      suffix: '',
+      icon: Star,
+      description: 'Total stars across public repositories'
+    },
+    {
+      id: 'open-source',
+      label: 'Public Repositories',
+      value: githubStats.repos,
+      suffix: '',
+      icon: FolderOpen,
+      description: 'Live public repositories on GitHub'
+    },
+    {
+      id: 'projects',
+      label: 'Resume Projects',
+      value: projects.length,
+      suffix: '',
+      icon: Rocket,
+      description: 'Projects listed from the resume'
+    }
+  ];
+
   return (
     <section id="stats" className="py-20 px-6 relative border-t border-border bg-dark-bg">
       <div className="max-w-7xl mx-auto relative z-10">

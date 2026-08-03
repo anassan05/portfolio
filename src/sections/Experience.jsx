@@ -59,7 +59,7 @@ export default function Experience() {
                     <div className="text-primary font-medium text-sm flex items-center mt-1">
                       <span className="mr-1.5">{item.company}</span>
                       <span className="text-[10px] text-muted-text font-mono uppercase bg-primary/5 px-2 py-0.5 border border-primary/10 rounded">
-                        Full-Time
+                        {item.type}
                       </span>
                     </div>
                   </div>
@@ -84,11 +84,11 @@ export default function Experience() {
                 <div className="mt-8 pt-4 border-t border-border flex flex-wrap gap-4 text-xs font-mono text-muted-text/80">
                   <span className="flex items-center">
                     <Users className="w-4 h-4 mr-1.5 text-primary" />
-                    Team Leadership
+                    Resume Experience
                   </span>
                   <span className="flex items-center">
                     <Award className="w-4 h-4 mr-1.5 text-secondary" />
-                    35% Engagement Boost
+                    Practical Project Work
                   </span>
                 </div>
 

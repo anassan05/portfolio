@@ -82,7 +82,7 @@ export default function Contact() {
     {
       id: 'github',
       label: 'GitHub',
-      value: 'anassan05',
+      value: 'anasan05',
       href: profile.githubUrl,
       icon: Github,
       desc: 'Explore open-source projects and contributions.'

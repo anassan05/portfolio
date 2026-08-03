@@ -1,9 +1,9 @@
 export const portfolioData = {
   profile: {
     name: "Mohammed Anas R",
-    title: "AI/ML Engineer",
+    title: "AI&DS Developer & UI/UX Designer",
     subTitle: "Building Intelligent Systems Together",
-    bio: "I'm Mohammed Anas R, an AI/ML student at Nandha Engineering College. I focus on developing machine learning pipelines, RAG document search systems, and data analytics. Currently, I lead UI/UX design workflows and AI projects.",
+    bio: "I'm Mohammed Anas R, a B.Tech Artificial Intelligence and Data Science student at Nandha Engineering College. I work across machine learning, computer vision, Java applications, IoT ideas, and UI/UX design for practical student and business workflows.",
     resumeUrl: "/Anas_Resume_.pdf",
     githubUrl: "https://github.com/anassan05",
     linkedinUrl: "https://www.linkedin.com/in/anas-anas-?utm_source=share_via&utm_content=profile&utm_medium=member_android",
@@ -13,78 +13,127 @@ export const portfolioData = {
   
   projects: [
     {
+      id: "university-report-portal",
+      title: "University Report Portal",
+      category: "Web Application",
+      tagline: "University report portal for managing academic report workflows.",
+      bannerImage: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=1200&auto=format&fit=crop",
+      problem: "University reporting workflows need organized submission, tracking, and automation.",
+      solution: "Built a portal concept for managing university reports more efficiently.",
+      architecture: "Report Input -> Portal Workflow -> Managed Records.",
+      techStack: ["Web Development", "Automation"],
+      challenges: "Turning reporting needs into a usable portal workflow.",
+      lessons: "Practiced rapid product building and workflow-focused design.",
+      futureScope: "Add authentication, dashboards, and exportable reports.",
+      github: "https://github.com/anassan05/FSD_CIVIIC_REPORT",
+      demo: "#"
+    },
+    {
+      id: "smart-parking",
+      title: "Smart Parking using IoT & AI Assistance",
+      category: "IoT & AI",
+      tagline: "AI-based smart parking system for real-time parking assistance.",
+      bannerImage: "https://images.unsplash.com/photo-1506521781263-d8422e82f27a?q=80&w=1200&auto=format&fit=crop",
+      problem: "Parking availability is difficult to monitor in real time without connected systems.",
+      solution: "Designed an IoT-based smart parking idea with AI assistance for monitoring.",
+      architecture: "IoT Sensors -> AI Assistance -> Real-Time Parking Status.",
+      techStack: ["IoT", "AI Assistance"],
+      challenges: "Connecting real-world sensor data with useful user-facing output.",
+      lessons: "Explored practical IoT and AI-assisted monitoring concepts.",
+      futureScope: "Add live occupancy prediction and user booking features.",
+      github: "https://github.com/anassan05/Smart_Parking",
+      demo: "#"
+    },
+    {
       id: "speech-to-text",
-      title: "Speech-to-Text Transcriber",
-      category: "Artificial Intelligence & NLP",
-      tagline: "Converts speech into clean text summaries using Python and Flask.",
+      title: "Speech-to-Text Application",
+      category: "AI & Python",
+      tagline: "Speech-to-text application for converting spoken audio into text.",
       bannerImage: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?q=80&w=1200&auto=format&fit=crop",
-      problem: "Transcribing long audio files or speech records manually takes a lot of time.",
-      solution: "Created a speech transcriber utilizing Whisper AI architectures running over a Flask backend to output summaries instantly.",
-      architecture: "Speech Audio -> Whisper Model -> Flask API -> Text Output.",
-      techStack: ["Python", "Flask", "Whisper API", "PyTorch"],
-      challenges: "Ensuring low latency when processing long speech audio chunks.",
-      lessons: "Optimized model configuration to cut audio analysis time by half.",
-      futureScope: "Incorporate multi-speaker diarization for team conversations.",
-      github: "https://github.com/anassan05/speech-to-text",
+      problem: "Manual transcription takes time and slows down audio-based workflows.",
+      solution: "Created a Flask-based Python application that converts speech into text.",
+      architecture: "Audio Input -> Python Processing -> Flask App -> Text Output.",
+      techStack: ["Python", "Flask"],
+      challenges: "Keeping the workflow simple and usable from end to end.",
+      lessons: "Strengthened practical Python web application development.",
+      futureScope: "Improve accuracy and add cleaner upload/history workflows.",
+      github: "https://github.com/anassan05/Speech_to_text",
       demo: "#"
     },
     {
-      id: "ai-assistant",
-      title: "Document Search Assistant",
-      category: "Artificial Intelligence & NLP",
-      tagline: "An AI search helper that reads your documents and answers questions about them.",
+      id: "emotion-tracking",
+      title: "Emotion Tracking",
+      category: "Computer Vision",
+      tagline: "Developed an emotion detection system using computer vision techniques.",
       bannerImage: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?q=80&w=1200&auto=format&fit=crop",
-      problem: "Finding specific answers in long user manuals or PDF guides takes a lot of time.",
-      solution: "Created an assistant that indexes your documents and answers queries directly using relevant paragraphs.",
-      architecture: "Document PDF -> Text Chunks -> Database Index -> AI Search -> Direct Answer.",
-      techStack: ["Python", "LangChain", "Pinecone Vector DB", "OpenAI"],
-      challenges: "Ensuring the AI does not make up facts and only answers using the provided files.",
-      lessons: "Implemented strict validation checks to verify document sources before replying.",
-      futureScope: "Allow the AI to export summaries directly into custom PDF reports.",
-      github: "https://github.com/anassan05/ai-assistant",
+      problem: "Understanding facial emotion cues manually is inconsistent and hard to scale.",
+      solution: "Built a computer vision project focused on detecting and tracking emotions.",
+      architecture: "Image/Video Input -> Computer Vision Pipeline -> Emotion Output.",
+      techStack: ["Python", "Computer Vision", "OpenCV"],
+      challenges: "Working with visual input and emotion classification logic.",
+      lessons: "Practiced core computer vision concepts with real visual data.",
+      futureScope: "Improve model accuracy and add live dashboard reporting.",
+      github: null,
       demo: "#"
     },
     {
-      id: "grade-prediction",
-      title: "Student Success Predictor",
-      category: "Machine Learning & Analytics",
-      tagline: "Uses historical data to forecast student success rates and help coordinators.",
+      id: "library-management",
+      title: "Library Management System",
+      category: "Java Application",
+      tagline: "A desktop application to manage library operations efficiently.",
       bannerImage: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1200&auto=format&fit=crop",
-      problem: "Academic advisers cannot easily identify which students need extra study help early in the term.",
-      solution: "Created a predictive model analyzing grades and attendance to flag students who might need academic support.",
-      architecture: "Student Records Dataset -> Clean Features -> ML Model -> Predicted Outcome.",
-      techStack: ["Python", "Scikit-Learn", "Pandas", "NumPy", "Matplotlib"],
-      challenges: "Handling small datasets where very few students failed historical classes.",
-      lessons: "Used special statistical sampling to balance data features, improving prediction accuracy.",
-      futureScope: "Analyze year-over-year trends to help schools design better class schedules.",
-      github: "https://github.com/anassan05/grade-prediction",
+      problem: "Library tasks like record keeping and issue tracking can become slow when handled manually.",
+      solution: "Created a Java desktop application for managing core library operations.",
+      architecture: "User Interface -> Java Logic -> Library Records.",
+      techStack: ["Java"],
+      challenges: "Designing simple flows for repeated library operations.",
+      lessons: "Improved desktop application structure and object-oriented programming.",
+      futureScope: "Add database-backed records and reporting.",
+      github: null,
+      demo: "#"
+    },
+    {
+      id: "turf-booking",
+      title: "Turf Booking Application",
+      category: "UI/UX Design",
+      tagline: "A web application for booking turf slots with a user-friendly interface.",
+      bannerImage: "https://images.unsplash.com/photo-1551958219-acbc608c6377?q=80&w=1200&auto=format&fit=crop",
+      problem: "Turf booking users need a clear way to check slots and reserve playing time.",
+      solution: "Designed a user-friendly booking application flow for turf slots.",
+      architecture: "User Flow -> Slot Selection -> Booking Interface.",
+      techStack: ["UI/UX", "Figma", "Web App Design"],
+      challenges: "Balancing quick booking with clear availability information.",
+      lessons: "Improved user-centered interface planning for booking workflows.",
+      futureScope: "Add payment flow, calendar sync, and owner-side management.",
+      github: null,
       demo: "#"
     }
   ],
 
   journey: [
-    { title: "Started CS Career", desc: "Entered college and began B.Tech studies in Artificial Intelligence & Data Science at Nandha Engineering College.", tag: "2023" },
-    { title: "Explored AI & ML", desc: "Discovered Data Science; trained first regression models and custom classification algorithms.", tag: "2024" },
-    { title: "NLP & AI Pipelines", desc: "Specialized in building context-aware vector systems, robust data parsing, and speech transcribing pipelines.", tag: "2025" },
-    { title: "Future Milestones", desc: "Expected graduation (Sep 2027) and research on edge-AI model deployments.", tag: "2026+" }
+    { title: "Higher Secondary Completed", desc: "Completed higher secondary education at Modakurichi Boys Metric Hr Sec School.", tag: "2023" },
+    { title: "AI&DS Degree Started", desc: "Began B.Tech studies in Artificial Intelligence and Data Science at Nandha Engineering College.", tag: "2023" },
+    { title: "UI/UX Leadership", desc: "Worked as UI/UX Designer and Team Leader at AST Technologies, Salem.", tag: "2024 - 2025" },
+    { title: "AI Developer Experience", desc: "Gained AI fundamentals and participated in AI development activities at APPINE Technologies, Coimbatore.", tag: "2025" },
+    { title: "Placement Committee", desc: "Serving as Secretary of the Department Placement Committee while continuing B.Tech studies.", tag: "2025 - 2027" }
   ],
 
   skills: [
     {
-      category: "Artificial Intelligence",
-      items: ["Natural Language Processing (NLP)", "Large Language Models (LLMs)", "Retrieval-Augmented Generation (RAG)", "HuggingFace API", "LangChain"]
+      category: "Languages",
+      items: ["Python", "Java"]
     },
     {
-      category: "Machine Learning",
-      items: ["Supervised Learning", "Unsupervised Learning", "Scikit-Learn", "Pandas & NumPy", "Feature Engineering", "Model Optimization"]
+      category: "ML/DL Frameworks",
+      items: ["TensorFlow", "Keras", "PyTorch", "OpenCV", "Scikit-Learn"]
     },
     {
-      category: "Data Science & Analytics",
-      items: ["Tableau", "Power BI", "SQL Queries", "Data Modeling", "Matplotlib & Seaborn"]
+      category: "Databases & Analytics",
+      items: ["MongoDB", "SQL", "Power BI", "Tableau"]
     },
     {
-      category: "Developer Tools",
-      items: ["Git & GitHub", "Docker", "VS Code", "Postman", "Figma Prototyping"]
+      category: "Tools & Strengths",
+      items: ["Git/GitHub", "Docker", "Figma", "Communication", "Problem Solving", "Leadership"]
     }
   ],
 
@@ -92,11 +141,23 @@ export const portfolioData = {
     {
       company: "AST Technologies",
       role: "UI/UX Designer, Team Leader",
-      duration: "Salem, Tamil Nadu &middot; 2024 - Present",
+      duration: "Salem, Tamil Nadu - 2024 - 2025",
+      type: "Team Lead",
       bullets: [
-        "Led product interface design workflows and coordinated developer collaboration setups.",
-        "Facilitated seamless handovers of interface specs and styling guidelines.",
-        "Helped design interactive diagnostic panels and data analytics dashboards."
+        "Led the UI/UX design efforts for multiple projects.",
+        "Collaborated with cross-functional teams to deliver user-centric solutions.",
+        "Coordinated project design direction as a team leader."
+      ]
+    },
+    {
+      company: "APPINE Technologies",
+      role: "AI Developer",
+      duration: "Coimbatore, Tamil Nadu - 2025",
+      type: "AI Training",
+      bullets: [
+        "Gained basics and fundamentals in artificial intelligence.",
+        "Actively participated in AI development activities.",
+        "Built stronger understanding of applied AI workflows."
       ]
     }
   ],
@@ -104,45 +165,90 @@ export const portfolioData = {
   github: {
     username: "anassan05",
     stats: {
-      stars: 12,
-      followers: 4,
-      repos: 8,
+      stars: 0,
+      followers: 0,
+      repos: 4,
       yearsCoding: 3,
-      currentActivity: "Refactoring NLP RAG agent indexes for optimized semantic retrieval",
-      contributionsCount: "320 commits this year"
+      currentActivity: "University Report Portal, Smart Parking, and Speech-to-Text repositories",
+      contributionsCount: "Showing highlighted GitHub repositories",
+      forks: 0
     },
     pinnedRepos: [
-      { name: "speech-to-text-whisper", desc: "Real-time speech recognition system with instant summarization models.", language: "Python", stars: 15 },
-      { name: "ai-knowledge-agent", desc: "Pinecone + LangChain custom document context retriever.", language: "Python", stars: 8 },
-      { name: "student-trend-analytics", desc: "Scikit-Learn models forecasting grade boundaries.", language: "Python", stars: 4 }
+      {
+        name: "FSD_CIVIIC_REPORT",
+        desc: "University report portal.",
+        language: "Code",
+        stars: 0,
+        forks: 0,
+        url: "https://github.com/anassan05/FSD_CIVIIC_REPORT"
+      },
+      {
+        name: "Smart_Parking",
+        desc: "AI based smart parking.",
+        language: "Code",
+        stars: 0,
+        forks: 0,
+        url: "https://github.com/anassan05/Smart_Parking"
+      },
+      {
+        name: "Speech_to_text",
+        desc: "Speech to text application.",
+        language: "Code",
+        stars: 0,
+        forks: 0,
+        url: "https://github.com/anassan05/Speech_to_text"
+      },
+      {
+        name: "PFReact-",
+        desc: "Portfolio React repository.",
+        language: "Code",
+        stars: 0,
+        forks: 0,
+        url: "https://github.com/anassan05/PFReact-"
+      }
     ],
     recentCommits: [
-      { msg: "feat: optimized embedding chunk size for knowledge index", date: "2 hours ago" },
-      { msg: "fix: websocket stream handling in Whisper pipeline", date: "Yesterday" },
-      { msg: "docs: updated model execution instructions in README.md", date: "3 days ago" },
-      { msg: "refactor: cleaned up redundant training data files", date: "5 days ago" }
+      {
+        msg: "Open commit history for University Report Portal",
+        date: "GitHub history",
+        repo: "anassan05/FSD_CIVIIC_REPORT",
+        url: "https://github.com/anassan05/FSD_CIVIIC_REPORT/commits"
+      },
+      {
+        msg: "Open commit history for Smart Parking",
+        date: "GitHub history",
+        repo: "anassan05/Smart_Parking",
+        url: "https://github.com/anassan05/Smart_Parking/commits"
+      },
+      {
+        msg: "Open commit history for Speech-to-Text",
+        date: "GitHub history",
+        repo: "anassan05/Speech_to_text",
+        url: "https://github.com/anassan05/Speech_to_text/commits"
+      }
     ]
   },
 
   chatbot: {
-    systemPrompt: "You are Anas's AI assistant. Speak in a friendly, professional, and helpful manner. Keep responses concise. Highlight Anas's expertise in Machine Learning, NLP, Data Science, and predictive modeling.",
+    systemPrompt: "You are Anas's AI assistant. Answer only from Anas's resume and portfolio knowledge. Speak in a friendly, professional, and helpful manner. If a question is outside Anas's profile, say it is outside your knowledge base and guide the visitor back to projects, skills, education, experience, contact, or GitHub.",
     quickPrompts: [
       "Tell me about yourself.",
-      "Show AI & NLP projects.",
-      "Show ML modeling projects.",
+      "Do you know Python?",
+      "Show AI projects.",
+      "Show app projects.",
       "What technologies do you know?",
       "Why should we hire you?",
       "What are your future goals?"
     ],
     responses: {
-      "tell me about yourself.": "I am Mohammed Anas R, an AI/ML student at Nandha Engineering College. I focus on developing NLP pipelines, RAG context systems, and statistical models to solve operational challenges.",
-      "show ai & nlp projects.": "My key AI accomplishments include:\n1. **Speech-to-Text Transcriber**: A Whisper + LLM summary pipeline with 45% lower latency.\n2. **Document Search Assistant**: A Pinecone + LangChain indexer reading context documents for accurate answers.",
-      "show ml modeling projects.": "My key ML achievements include:\n1. **Student Success Predictor**: An ML engine running Scikit-Learn models to forecast success rates based on attendance and transcripts.",
-      "what technologies do you know?": "My tech stack is grouped into:\n- **AI & NLP**: LangChain, HuggingFace, OpenAI, Whisper.\n- **Data Science & ML**: Scikit-Learn, Pandas, NumPy, SQL, Power BI, Matplotlib.\n- **Developer Tools**: Git, GitHub, VS Code, Postman, Figma.",
-      "why should we hire you?": "I combine solid analytical knowledge in ML and data structures with practical hands-on experience building robust Python pipelines. I focus on model performance, dataset tuning, and operational efficiency.",
-      "what are your future goals?": "In 2026, I aim to master cloud-based ML model deployment and training pipelines. By 2028, I hope to deploy edge-AI SaaS services targeting document automation."
+      "tell me about yourself.": "I am Mohammed Anas R, an AI & DS student at Nandha Engineering College with experience in AI development basics, UI/UX leadership, Python, Java, computer vision, and practical project building.",
+      "show ai projects.": "Resume-backed AI projects include Speech-to-Text using Python and Flask, Emotion Tracking using computer vision, and Smart Parking using IoT with AI assistance.",
+      "show app projects.": "Application projects include a Java Library Management System, a University Report Portal, and a Turf Booking Application UI/UX project.",
+      "what technologies do you know?": "My tech stack includes Python, Java, TensorFlow, Keras, PyTorch, OpenCV, Scikit-Learn, MongoDB, SQL, Power BI, Tableau, Docker, Git/GitHub, and Figma.",
+      "why should we hire you?": "I combine AI & DS fundamentals with hands-on projects, UI/UX leadership, communication, problem solving, and practical experience working with teams.",
+      "what are your future goals?": "I am focused on growing as an AI&DS developer while building practical intelligent systems and user-friendly digital products."
     },
-    defaultFallback: "I am trained with Anas's AI/ML experience profile. Ask me about his projects, skills (in PyTorch, Scikit-Learn, Pandas), or his academic milestones!"
+    defaultFallback: "That question is outside my resume knowledge base. I can help with Anas's projects, skills, education, experience, contact details, GitHub, or career goals."
   },
 
   lab: {

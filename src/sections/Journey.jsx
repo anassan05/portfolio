@@ -42,7 +42,7 @@ export default function Journey() {
             My Journey
           </h2>
           <p className="text-secondary-text">
-            Tracing the evolution from early programming to building production-grade AI systems and products.
+            Resume-backed milestones across education, UI/UX leadership, AI development, and department placement work.
           </p>
         </div>
 

@@ -1,12 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bot, X, Send, Sparkles } from 'lucide-react';
+import { Bot, X, Send } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { portfolioData } from '../data/portfolioData';
 
+const normalizeQuery = (text) => text.toLowerCase().replace(/[^a-z0-9+#\s]/g, ' ').replace(/\s+/g, ' ').trim();
+
+const includesAny = (query, keywords) => keywords.some((keyword) => query.includes(keyword));
+
+const formatList = (items) => items.join(', ');
+
 export default function Chatbot() {
   const { setCursorType } = useApp();
-  const { chatbot } = portfolioData;
+  const { chatbot, profile, projects, skills, experience, journey, github } = portfolioData;
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
     { sender: 'bot', text: "Hi! I'm Anas's AI assistant. Ask me about his projects, skills, experience, or goals.", date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
@@ -22,6 +28,79 @@ export default function Chatbot() {
     }
   }, [messages, isTyping]);
 
+  const findProjectsByTech = (query) => {
+    const skillAliases = [
+      { label: 'Python', keywords: ['python'], terms: ['Python'] },
+      { label: 'Java', keywords: ['java'], terms: ['Java'] },
+      { label: 'Flask', keywords: ['flask'], terms: ['Flask'] },
+      { label: 'OpenCV', keywords: ['opencv', 'computer vision', 'vision'], terms: ['OpenCV', 'Computer Vision'] },
+      { label: 'AI', keywords: ['ai', 'artificial intelligence'], terms: ['AI', 'AI Assistance'] },
+      { label: 'IoT', keywords: ['iot'], terms: ['IoT'] },
+      { label: 'UI/UX', keywords: ['ui ux', 'ui/ux', 'figma', 'design'], terms: ['UI/UX', 'Figma', 'Web App Design'] },
+      { label: 'Web Development', keywords: ['web', 'portal', 'website'], terms: ['Web Development', 'Automation'] }
+    ];
+
+    const matchedSkill = skillAliases.find((skill) => includesAny(query, skill.keywords));
+    if (!matchedSkill) return null;
+
+    const relatedProjects = projects.filter((project) =>
+      project.techStack.some((tech) => matchedSkill.terms.some((term) => tech.toLowerCase().includes(term.toLowerCase())))
+    );
+
+    const skillNames = skills.flatMap((group) => group.items).map((item) => item.toLowerCase());
+    const knowsSkill = matchedSkill.terms.some((term) => skillNames.some((skill) => skill.includes(term.toLowerCase())))
+      || relatedProjects.length > 0;
+
+    if (!knowsSkill) return null;
+
+    const projectLine = relatedProjects.length
+      ? `Related projects: ${relatedProjects.map((project) => project.title).join(', ')}.`
+      : 'It is part of his resume-backed skill set.';
+
+    return `Yes, Anas knows ${matchedSkill.label}. ${projectLine}`;
+  };
+
+  const getBotReply = (text) => {
+    const normalizedQuery = normalizeQuery(text);
+    const exactReply = chatbot.responses[normalizedQuery] || chatbot.responses[`${normalizedQuery}.`];
+    if (exactReply) return exactReply;
+
+    const matchedKey = Object.keys(chatbot.responses).find((key) => {
+      const normalizedKey = normalizeQuery(key);
+      return normalizedQuery.includes(normalizedKey) || normalizedKey.includes(normalizedQuery);
+    });
+    if (matchedKey) return chatbot.responses[matchedKey];
+
+    const skillReply = findProjectsByTech(normalizedQuery);
+    if (skillReply) return skillReply;
+
+    if (includesAny(normalizedQuery, ['skill', 'technology', 'technologies', 'tech stack', 'know', 'known'])) {
+      return `Anas knows ${formatList(skills.flatMap((group) => group.items))}. You can ask about any skill and I will connect it with his related projects.`;
+    }
+
+    if (includesAny(normalizedQuery, ['project', 'portfolio', 'work', 'built', 'repo', 'github'])) {
+      return `Anas has worked on ${projects.map((project) => project.title).join(', ')}. His highlighted repositories are ${github.pinnedRepos.slice(0, 3).map((repo) => repo.name).join(', ')}.`;
+    }
+
+    if (includesAny(normalizedQuery, ['education', 'college', 'degree', 'study', 'studying', 'student'])) {
+      return `${profile.name} is a B.Tech Artificial Intelligence and Data Science student at Nandha Engineering College. Timeline: ${journey.map((item) => `${item.title} (${item.tag})`).join(', ')}.`;
+    }
+
+    if (includesAny(normalizedQuery, ['experience', 'internship', 'job', 'company', 'worked', 'leadership'])) {
+      return `Anas has experience as ${experience.map((item) => `${item.role} at ${item.company}`).join(' and ')}.`;
+    }
+
+    if (includesAny(normalizedQuery, ['contact', 'email', 'phone', 'linkedin', 'resume', 'cv'])) {
+      return `You can contact Anas at ${profile.email} or ${profile.phone}. His resume is available from the Resume button, and his LinkedIn is ${profile.linkedinUrl}.`;
+    }
+
+    if (includesAny(normalizedQuery, ['name', 'who are you', 'about anas', 'about yourself'])) {
+      return chatbot.responses['tell me about yourself.'];
+    }
+
+    return chatbot.defaultFallback;
+  };
+
   const handleSendMessage = (text) => {
     if (!text.trim()) return;
 
@@ -33,24 +112,7 @@ export default function Chatbot() {
 
     // Simulate bot thinking + typing
     setTimeout(() => {
-      const normalizedQuery = text.trim().toLowerCase();
-      
-      // Look up answer from knowledge base
-      let replyText = chatbot.responses[normalizedQuery];
-      
-      if (!replyText) {
-        // Try simple partial matching
-        const matchedKey = Object.keys(chatbot.responses).find(key => 
-          normalizedQuery.includes(key) || key.includes(normalizedQuery)
-        );
-        if (matchedKey) {
-          replyText = chatbot.responses[matchedKey];
-        }
-      }
-
-      if (!replyText) {
-        replyText = chatbot.defaultFallback;
-      }
+      const replyText = getBotReply(text);
 
       setIsTyping(false);
       setMessages((prev) => [...prev, { sender: 'bot', text: replyText, date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }]);

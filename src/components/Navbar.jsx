@@ -68,7 +68,7 @@ export default function Navbar() {
               A
             </div>
             <span className="font-semibold text-lg tracking-wider text-white">
-              ANAS
+              MOHAMMED ANAS
             </span>
           </div>
 

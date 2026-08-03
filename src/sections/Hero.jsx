@@ -93,7 +93,7 @@ export default function Hero() {
               <span className="text-gradient">Systems Together</span>
             </h1>
             <div className="text-xl md:text-2xl font-display font-medium text-secondary-text mt-2">
-              AI/ML Engineer building intelligent model architectures.
+              AI&DS Developer and UI/UX Designer building practical intelligent systems.
             </div>
             <div className="text-sm md:text-base text-muted-text mt-1 font-mono uppercase tracking-wide">
               Focusing on: <Typewriter />
@@ -107,7 +107,7 @@ export default function Hero() {
             transition={{ duration: 0.6, delay: 0.5 }}
             className="text-base sm:text-lg text-secondary-text max-w-xl font-normal leading-relaxed"
           >
-            I'm Mohammed Anas R, an AI/ML Engineer passionate about crafting intelligent software models and systems. I train deep learning pipelines and analyze data to solve complex computational problems. Let's innovate together!
+            I'm Mohammed Anas R, an Artificial Intelligence and Data Science student who enjoys building useful AI, computer vision, Java, IoT, and UI/UX projects for real-world workflows.
           </motion.p>
 
           {/* Buttons */}
@@ -140,7 +140,7 @@ export default function Hero() {
             </a>
 
             <a
-              href="https://github.com/anassan05"
+              href="https://github.com/anasan05"
               target="_blank"
               rel="noreferrer"
               onMouseEnter={() => setCursorType('hover')}
