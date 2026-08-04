@@ -25,13 +25,13 @@ export default function About() {
               About Me
             </span>
             <h2 className="text-3xl md:text-4xl font-display font-bold text-white tracking-tight">
-              About the Developer
+              AI/ML Enthusiast & Developer
             </h2>
             <p className="text-base sm:text-lg text-secondary-text leading-relaxed">
               {profile.bio}
             </p>
             <p className="text-sm sm:text-base text-muted-text leading-relaxed">
-              With a foundation in machine learning, data structures, and design thinking, I enjoy solving everyday problems through useful software. I combine an engineer's problem-solving mindset with a designer's eye for simple, user-centered interfaces.
+              I am deeply interested in AI and machine learning, and I focus on turning that enthusiasm into practical projects. From intelligent systems and computer vision to UI/UX-driven products, I enjoy building software that feels useful, modern, and grounded in real-world problems.
             </p>
 
             {/* Core Values grid */}
@@ -44,8 +44,8 @@ export default function About() {
 
               <div className="p-4 rounded-xl bg-card-bg/50 border border-border space-y-2">
                 <Cpu className="w-5 h-5 text-secondary" />
-                <h4 className="text-xs font-mono font-bold text-white uppercase">AI & Vision</h4>
-                <p className="text-[11px] text-muted-text leading-snug">Exploring ML frameworks, OpenCV, and intelligent project ideas.</p>
+                <h4 className="text-xs font-mono font-bold text-white uppercase">AI & ML</h4>
+                <p className="text-[11px] text-muted-text leading-snug">Focused on AI/ML concepts, OpenCV, and intelligent project ideas.</p>
               </div>
 
               <div className="p-4 rounded-xl bg-card-bg/50 border border-border space-y-2">

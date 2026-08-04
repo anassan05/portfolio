@@ -3,7 +3,7 @@ export const portfolioData = {
     name: "Mohammed Anas R",
     title: "AI&DS Developer & UI/UX Designer",
     subTitle: "Building Intelligent Systems Together",
-    bio: "I'm Mohammed Anas R, a B.Tech Artificial Intelligence and Data Science student at Nandha Engineering College. I work across machine learning, computer vision, Java applications, IoT ideas, and UI/UX design for practical student and business workflows.",
+    bio: "I'm Mohammed Anas R, an AI/ML enthusiast and B.Tech Artificial Intelligence and Data Science student at Nandha Engineering College. I work across machine learning, computer vision, Java applications, IoT ideas, and UI/UX design for practical student and business workflows.",
     resumeUrl: "/Anas_Resume_.pdf",
     githubUrl: "https://github.com/anassan05",
     linkedinUrl: "https://www.linkedin.com/in/anas-anas-?utm_source=share_via&utm_content=profile&utm_medium=member_android",
