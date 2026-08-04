@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { useApp } from '../context/AppContext';
 
@@ -6,11 +6,13 @@ export default function CustomCursor() {
   const { cursorType } = useApp();
   const [isVisible, setIsVisible] = useState(false);
   const [isMobile, setIsMobile] = useState(true);
+  const rafIdRef = useRef(null);
+  const latestPointRef = useRef({ x: -100, y: -100 });
 
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
 
-  const springConfig = { damping: 40, stiffness: 400, mass: 0.4 };
+  const springConfig = { damping: 28, stiffness: 700, mass: 0.2 };
   const cursorXSpring = useSpring(cursorX, springConfig);
   const cursorYSpring = useSpring(cursorY, springConfig);
 
@@ -32,8 +34,16 @@ export default function CustomCursor() {
     window.addEventListener('resize', checkDevice);
 
     const moveCursor = (e) => {
-      cursorX.set(e.clientX);
-      cursorY.set(e.clientY);
+      latestPointRef.current = { x: e.clientX, y: e.clientY };
+
+      if (rafIdRef.current !== null) return;
+
+      rafIdRef.current = window.requestAnimationFrame(() => {
+        cursorX.set(latestPointRef.current.x);
+        cursorY.set(latestPointRef.current.y);
+        rafIdRef.current = null;
+      });
+
       if (!isVisible) setIsVisible(true);
     };
 
@@ -54,6 +64,9 @@ export default function CustomCursor() {
       window.removeEventListener('mousemove', moveCursor);
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+      }
       document.body.classList.remove('custom-cursor-active');
     };
   }, [cursorX, cursorY, isVisible]);
@@ -95,6 +108,7 @@ export default function CustomCursor() {
         style={{
           x: cursorXSpring,
           y: cursorYSpring,
+          willChange: 'transform',
         }}
         animate={variants.ring}
         transition={{ type: 'tween', ease: 'backOut', duration: 0.2 }}
@@ -105,6 +119,7 @@ export default function CustomCursor() {
         style={{
           x: cursorX,
           y: cursorY,
+          willChange: 'transform',
         }}
         animate={variants.dot}
         transition={{ type: 'tween', ease: 'linear', duration: 0 }}
