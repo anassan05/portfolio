@@ -1,171 +1,326 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight, Download } from 'lucide-react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ArrowDownRight, ArrowUpRight, Circle, Code2, Layers3, MousePointer2, ScanLine } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import ThreeCore from '../components/ThreeCore';
-import { GithubIcon as Github } from '../components/BrandIcons';
+import { portfolioData } from '../data/portfolioData';
+import portrait from '../assets/anas-portrait-bw.png';
 
-const typingWords = [
-  "Machine Learning",
-  "Deep Learning",
-  "Data Science",
-  "Natural Language Processing",
-  "Artificial Intelligence",
-  "Data Analytics"
+const PortraitRelief = lazy(() => import('../components/PortraitRelief'));
+
+const layerLinks = [
+  { number: '01', label: 'Introduction', target: 'hero', icon: 'T' },
+  { number: '02', label: 'Selected work', target: 'projects', icon: '▧' },
+  { number: '03', label: 'About Anas', target: 'about', icon: '¶' },
+  { number: '04', label: 'My journey', target: 'journey', icon: '⌁' },
+  { number: '05', label: 'Capabilities', target: 'skills', icon: '◫' },
+  { number: '06', label: 'Experience', target: 'experience', icon: '▤' },
 ];
-
-function Typewriter() {
-  const [wordIdx, setWordIdx] = useState(0);
-  const [subIdx, setSubIdx] = useState(0);
-  const [reverse, setReverse] = useState(false);
-  const [text, setText] = useState('');
-
-  useEffect(() => {
-    if (subIdx === typingWords[wordIdx].length + 1 && !reverse) {
-      setTimeout(() => setReverse(true), 2000);
-      return;
-    }
-
-    if (subIdx === 0 && reverse) {
-      setReverse(false);
-      setWordIdx((prev) => (prev + 1) % typingWords.length);
-      return;
-    }
-
-    const timeout = setTimeout(() => {
-      setSubIdx((prev) => prev + (reverse ? -1 : 1));
-      setText(typingWords[wordIdx].substring(0, subIdx));
-    }, reverse ? 40 : 80);
-
-    return () => clearTimeout(timeout);
-  }, [subIdx, reverse, wordIdx]);
-
-  return (
-    <span className="text-primary font-mono inline-block min-w-[200px]">
-      {text}
-      <span className="w-1.5 h-4 bg-primary inline-block ml-1 animate-pulse" />
-    </span>
-  );
-}
 
 export default function Hero() {
   const { setCursorType } = useApp();
+  const { profile, projects, experience } = portfolioData;
+  const [firstName, ...nameRest] = profile.name.split(' ');
+  const [buildRun, setBuildRun] = useState(0);
+  const [isBuilding, setIsBuilding] = useState(true);
+  const [buildComplete, setBuildComplete] = useState(false);
+  const artboardRef = useRef(null);
 
-  const scrollToSection = (id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  useEffect(() => {
+    const artboard = artboardRef.current;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      setIsBuilding(false);
+      setBuildComplete(true);
+      return undefined;
     }
-  };
+
+    let context;
+    let cancelled = false;
+    const startBuild = () => {
+      if (cancelled || !artboard) return;
+
+      context = gsap.context(() => {
+        const targets = [...artboard.querySelectorAll('[data-build-target]')];
+        const agents = [...artboard.querySelectorAll('.build-agent')];
+        const overlay = artboard.querySelector('.build-skeleton-layer');
+        const horizontalGuide = artboard.querySelector('.build-guide-horizontal');
+        const verticalGuide = artboard.querySelector('.build-guide-vertical');
+        const scanline = artboard.querySelector('.portrait-scanline');
+        const status = artboard.querySelector('.build-status');
+        const statusText = artboard.querySelector('.build-status-text');
+        const progress = artboard.querySelector('.build-progress span');
+        const boardRect = artboard.getBoundingClientRect();
+        status.classList.remove('is-complete');
+        statusText.textContent = 'Assembling portfolio…';
+        const skeletons = targets.map((target) => {
+          const rect = target.getBoundingClientRect();
+          const skeleton = document.createElement('div');
+          const label = document.createElement('span');
+          skeleton.className = 'build-skeleton';
+          label.textContent = `${target.dataset.buildTarget} · ${Math.round(rect.width)}×${Math.round(rect.height)}`;
+          skeleton.appendChild(label);
+          overlay.appendChild(skeleton);
+          gsap.set(skeleton, {
+            x: rect.left - boardRect.left,
+            y: rect.top - boardRect.top,
+            width: rect.width,
+            height: rect.height,
+            opacity: 0,
+          });
+          return skeleton;
+        });
+
+        gsap.set(targets, { opacity: 0, y: 8 });
+        gsap.set([horizontalGuide, verticalGuide], { opacity: 1 });
+        gsap.set(horizontalGuide, { scaleX: 0 });
+        gsap.set(verticalGuide, { scaleY: 0 });
+        gsap.set(agents, { opacity: 0 });
+        gsap.set(status, { opacity: 0, y: 8 });
+        gsap.set(progress, { scaleX: 0 });
+
+        const timeline = gsap.timeline({
+          onComplete: () => {
+            statusText.textContent = `Portfolio assembled · ${targets.length} layers`;
+            status.classList.add('is-complete');
+            setIsBuilding(false);
+            setBuildComplete(true);
+          },
+        });
+
+        timeline.to(status, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }, 0);
+        timeline.to(horizontalGuide, { scaleX: 1, duration: 1.1, ease: 'power2.inOut' }, 0.2);
+        timeline.to(verticalGuide, { scaleY: 1, duration: 1, ease: 'power2.inOut' }, 0.35);
+        timeline.to(progress, { scaleX: 1, duration: 6.8, ease: 'power1.inOut' }, 0.25);
+
+        targets.forEach((target, index) => {
+          const rect = target.getBoundingClientRect();
+          const agent = agents[index % agents.length];
+          const ripple = agent.querySelector('.build-ripple');
+          const startAt = 0.28 + index * 0.68;
+          const centerX = rect.left - boardRect.left + rect.width * 0.5;
+          const centerY = rect.top - boardRect.top + rect.height * 0.5;
+          const startX = index % 2 === 0 ? -12 : boardRect.width + 12;
+          const startY = boardRect.height * (0.18 + (index % 3) * 0.24);
+
+          timeline.set(agent, { x: startX, y: startY, opacity: 1 }, startAt);
+          timeline.to(agent, { x: centerX, y: centerY, duration: 1.05, ease: 'power3.inOut' }, startAt);
+          timeline.to(skeletons[index], { opacity: 1, duration: 0.35 }, startAt + 0.6);
+
+          if (target.classList.contains('hero-visual')) {
+            timeline.fromTo(
+              target,
+              { opacity: 0, clipPath: 'inset(0 0 100% 0)' },
+              { opacity: 1, clipPath: 'inset(0 0 0% 0)', duration: 1.7, ease: 'power2.inOut' },
+              startAt + 0.62,
+            );
+            timeline.set(scanline, { opacity: 1, y: 0 }, startAt + 0.62);
+            timeline.to(scanline, { y: rect.height, duration: 1.7, ease: 'power2.inOut' }, startAt + 0.62);
+            timeline.to(scanline, { opacity: 0, duration: 0.35 }, startAt + 1.8);
+          } else {
+            timeline.to(target, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' }, startAt + 0.62);
+          }
+
+          timeline.fromTo(
+            ripple,
+            { scale: 0.2, opacity: 0.7 },
+            { scale: 1.7, opacity: 0, duration: 0.8, ease: 'power2.out' },
+            startAt + 0.52,
+          );
+          timeline.to(skeletons[index], { opacity: 0, duration: 0.42 }, startAt + 1.48);
+          timeline.to(agent, { opacity: 0, duration: 0.4 }, startAt + 1.72);
+        });
+
+        const finishAt = 0.28 + (targets.length - 1) * 0.68 + 2.25;
+        timeline.to([horizontalGuide, verticalGuide], { opacity: 0, duration: 0.6 }, finishAt);
+        timeline.to(status, { opacity: 1, duration: 0.45 }, finishAt);
+      }, artboard);
+    };
+
+    setIsBuilding(true);
+    setBuildComplete(false);
+    const fontPromise = document.fonts?.ready || Promise.resolve();
+    fontPromise.then(startBuild);
+
+    return () => {
+      cancelled = true;
+      context?.revert();
+      artboard.querySelectorAll('.build-skeleton').forEach((skeleton) => skeleton.remove());
+    };
+  }, [buildRun]);
 
   return (
-    <section id="hero" className="relative min-h-screen w-full flex items-center pt-20 pb-14 sm:pt-24 sm:pb-16 overflow-hidden px-5 sm:px-6">
-      
-      {/* Background blobs — blue and purple */}
-      <div className="absolute top-[10%] left-[5%] w-96 h-96 rounded-full bg-primary/5 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[10%] right-[5%] w-96 h-96 rounded-full bg-secondary/5 blur-[120px] pointer-events-none" />
-      
-      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
-        
-        {/* Left Typography Column */}
-        <div className="lg:col-span-7 flex flex-col items-start text-left space-y-5 sm:space-y-6 max-w-2xl lg:max-w-none">
-          
-          {/* Tagline Badge */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="inline-flex items-center space-x-2 border border-primary/20 bg-primary/5 px-3 py-1.5 rounded-full text-xs font-mono font-semibold tracking-wider text-primary shadow-sm"
-          >
-            <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-            <span>AVAILABLE FOR WORK</span>
-          </motion.div>
-
-          {/* Heading */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="space-y-2"
-          >
-            <h1 className="text-[2.15rem] sm:text-5xl md:text-6xl font-display font-bold text-white tracking-tight leading-[1.05] sm:leading-[1.1] text-balance">
-              Building Intelligent <br className="hidden sm:block" />
-              <span className="text-gradient">Systems Together</span>
-            </h1>
-            <div className="text-base sm:text-xl md:text-2xl font-display font-medium text-secondary-text mt-2 leading-snug sm:leading-tight max-w-xl text-balance">
-              AI&DS Developer and UI/UX Designer building practical intelligent systems.
-            </div>
-            <div className="text-[0.7rem] sm:text-sm md:text-base text-muted-text mt-1 font-mono uppercase tracking-[0.2em] sm:tracking-wide">
-              Focusing on: <Typewriter />
-            </div>
-          </motion.div>
-
-          {/* Description */}
-          <motion.p
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-            className="text-[0.98rem] sm:text-lg text-secondary-text max-w-xl font-normal leading-7 sm:leading-relaxed"
-          >
-            I'm Mohammed Anas R, an Artificial Intelligence and Data Science student who enjoys building useful AI, computer vision, Java, IoT, and UI/UX projects for real-world workflows.
-          </motion.p>
-
-          {/* Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.6 }}
-            className="flex w-full flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4"
-          >
-            <button
-              onClick={() => scrollToSection('contact')}
-              onMouseEnter={() => setCursorType('hover')}
-              onMouseLeave={() => setCursorType('default')}
-              className="inline-flex w-full sm:w-auto justify-center items-center text-sm font-semibold text-white bg-primary hover:bg-blue-600 px-6 py-3.5 rounded-full transition-all duration-300 transform hover:scale-[1.03] shadow-lg shadow-primary/25 cursor-none font-sans"
-            >
-              Contact Me
-              <ArrowRight className="w-4 h-4 ml-2" />
-            </button>
-
-            <a
-              href="/Anas_Resume_.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              onMouseEnter={() => setCursorType('hover')}
-              onMouseLeave={() => setCursorType('default')}
-              className="inline-flex w-full sm:w-auto justify-center items-center text-sm font-semibold text-white border border-border bg-white/5 hover:bg-white/10 px-6 py-3.5 rounded-full transition-all duration-300 cursor-none"
-            >
-              Download Resume
-              <Download className="w-4 h-4 ml-2 text-primary" />
-            </a>
-
-            <a
-              href="https://github.com/anasan05"
-              target="_blank"
-              rel="noreferrer"
-              onMouseEnter={() => setCursorType('hover')}
-              onMouseLeave={() => setCursorType('default')}
-              className="inline-flex w-full sm:w-auto justify-center items-center text-sm font-semibold text-white hover:text-primary transition-colors py-2 px-3 cursor-none"
-            >
-              <Github className="w-5 h-5 mr-1.5" />
-              GitHub
-            </a>
-          </motion.div>
-        </div>
-
-        {/* Right 3D Visualizer Column */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.5 }}
-          className="lg:col-span-5 w-full h-full relative"
-        >
-          <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 via-secondary/3 to-transparent blur-3xl rounded-full" />
-          <ThreeCore />
-        </motion.div>
-        
+    <section id="hero" className={`design-hero${isBuilding ? ' is-building' : ''}`} aria-busy={isBuilding}>
+      <div className="hero-caption">
+        <span><Circle className="availability-dot" /> Available for opportunities</span>
+        <span className="hero-caption-file">PORTFOLIO / ANAS-R / 2026</span>
       </div>
 
+      <div className="editor-shell">
+        <aside className="editor-layers" aria-label="Portfolio sections">
+          <div className="editor-panel-heading">
+            <span>Explorer</span>
+            <Layers3 size={14} aria-hidden="true" />
+          </div>
+          <div className="editor-project-name">
+            <span className="editor-folder">⌄</span>
+            <span>anas-portfolio</span>
+            <span className="editor-count">06</span>
+          </div>
+          <ul className="editor-layer-list">
+            {layerLinks.map((item) => (
+              <li key={item.target} className={item.target === 'hero' ? 'is-selected' : ''}>
+                <a
+                  href={`#${item.target}`}
+                  onMouseEnter={() => setCursorType('hover')}
+                  onMouseLeave={() => setCursorType('default')}
+                >
+                  <span className="layer-icon">{item.icon}</span>
+                  <span>{item.label}</span>
+                  <span className="layer-number">{item.number}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="editor-layer-foot">
+            <Code2 size={14} aria-hidden="true" />
+            <span>Built with curiosity</span>
+          </div>
+        </aside>
+
+        <div className="editor-stage">
+          <div className="stage-toolbar">
+            <div className="stage-breadcrumb">
+              <span>anas-portfolio</span><span className="breadcrumb-slash">/</span><strong>intro</strong>
+            </div>
+            <span className="stage-zoom">100%</span>
+          </div>
+
+          <div className="stage-artboard" ref={artboardRef}>
+            <div className="artboard-label">
+              <span><ScanLine size={13} aria-hidden="true" /> ARTBOARD / 01</span>
+              <span>AI &amp; DATA SCIENCE</span>
+            </div>
+
+            <div className="artboard-content">
+              <div className="hero-copy">
+                <p className="hero-greeting" data-build-target="Greeting">Hello, I’m</p>
+                <h1 className="hero-name" data-build-target="Name">
+                  <span>{firstName}</span>
+                  <span>{nameRest.join(' ')}</span>
+                </h1>
+                <p className="hero-role" data-build-target="Role">{profile.title}</p>
+                <p className="hero-intro" data-build-target="Introduction">{profile.bio}</p>
+
+                <div className="hero-actions" data-build-target="Links">
+                  <a
+                    className="hero-primary-action"
+                    href="#projects"
+                    onMouseEnter={() => setCursorType('hover')}
+                    onMouseLeave={() => setCursorType('default')}
+                  >
+                    Explore projects <ArrowDownRight size={16} aria-hidden="true" />
+                  </a>
+                  <a
+                    className="hero-secondary-action"
+                    href={profile.resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onMouseEnter={() => setCursorType('hover')}
+                    onMouseLeave={() => setCursorType('default')}
+                  >
+                    Resume <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="hero-visual" data-build-target="Portrait">
+                <div className="visual-crosshair visual-crosshair-top" aria-hidden="true">+</div>
+                <div className="visual-crosshair visual-crosshair-bottom" aria-hidden="true">+</div>
+                <Suspense fallback={<img className="hero-portrait" src={portrait} alt="" />}>
+                  <PortraitRelief image={portrait} alt={`${profile.name}, 3D portrait`} />
+                </Suspense>
+                <span className="visual-caption">FIG. 01 — MOHAMMED ANAS R.</span>
+                <div className="visual-pointer" aria-hidden="true"><MousePointer2 size={13} /> ANAS</div>
+              </div>
+            </div>
+
+            <div className="build-overlay" aria-hidden="true">
+              <div className="build-guide build-guide-horizontal" />
+              <div className="build-guide build-guide-vertical" />
+              <div className="build-skeleton-layer" />
+              <div className="build-agent-field">
+                {Array.from({ length: 4 }, (_, index) => (
+                  <div className={`build-agent${index % 3 === 2 ? ' is-inverted' : ''}`} key={index}>
+                    <span className="build-ripple" />
+                    <svg viewBox="0 0 24 24" width="17" height="17">
+                      <path d="M4 2.5l15 8.2-6.6 1.6-3.1 6.9z" />
+                    </svg>
+                    {index % 2 === 0 && <span className="build-agent-label">agent·{String(index + 1).padStart(2, '0')}</span>}
+                  </div>
+                ))}
+              </div>
+              <div className="portrait-scanline" />
+            </div>
+
+            <div className={`build-status${buildComplete ? ' is-complete' : ''}`} aria-live="polite">
+              <i aria-hidden="true" />
+              <span className="build-status-text">Assembling portfolio…</span>
+              <span className="build-progress"><span /></span>
+            </div>
+          </div>
+
+          <div className="stage-footer">
+            <span>DESIGNED TO LEARN. BUILT TO BE USEFUL.</span>
+            <a href="#about">Read my story <ArrowDownRight size={13} aria-hidden="true" /></a>
+            <button
+              type="button"
+              className={`build-replay${buildComplete ? ' is-visible' : ''}`}
+              onClick={() => {
+                setBuildComplete(false);
+                setBuildRun((run) => run + 1);
+              }}
+            >
+              ↻ Replay build
+            </button>
+          </div>
+        </div>
+
+        <aside className="editor-inspector" aria-label="Profile details">
+          <div className="editor-panel-heading">
+            <span>Profile</span>
+            <span className="inspector-dot" aria-hidden="true" />
+          </div>
+
+          <div className="inspector-section">
+            <span className="inspector-label">Discipline</span>
+            <strong>Artificial Intelligence<br />&amp; Data Science</strong>
+          </div>
+          <div className="inspector-section">
+            <span className="inspector-label">Currently learning</span>
+            <div className="inspector-tags">
+              <span>Python</span><span>Java</span><span>Computer Vision</span>
+            </div>
+          </div>
+          <div className="inspector-section inspector-stats">
+            <div><strong>{String(projects.length).padStart(2, '0')}</strong><span>Projects</span></div>
+            <div><strong>{String(experience.length).padStart(2, '0')}</strong><span>Experiences</span></div>
+          </div>
+          <a
+            className="inspector-contact"
+            href={`mailto:${profile.email}`}
+            onMouseEnter={() => setCursorType('hover')}
+            onMouseLeave={() => setCursorType('default')}
+          >
+            Start a conversation <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </aside>
+      </div>
+
+      <div className="hero-scroll-note">
+        <span>SCROLL TO EXPLORE</span>
+        <span className="scroll-rule" aria-hidden="true" />
+        <span>01 — 06</span>
+      </div>
     </section>
   );
 }

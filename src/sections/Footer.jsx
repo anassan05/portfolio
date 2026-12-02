@@ -5,7 +5,7 @@ import { portfolioData } from '../data/portfolioData';
 import { GithubIcon as Github, LinkedinIcon as Linkedin } from '../components/BrandIcons';
 
 export default function Footer() {
-  const { navigateTo, setCursorType } = useApp();
+  const { setCursorType } = useApp();
   const { profile } = portfolioData;
 
   const scrollToTop = () => {
@@ -22,7 +22,7 @@ export default function Footer() {
             MOHAMMED ANAS R
           </div>
           <p className="text-xs text-muted-text flex items-center gap-1">
-            &copy; {new Date().getFullYear()} &middot; Built with <Heart className="w-3 h-3 text-red-400 inline" /> and React
+            &copy; {new Date().getFullYear()} &middot; Built with <Heart className="w-3 h-3 text-secondary-text inline" /> and React
           </p>
         </div>
 
@@ -61,24 +61,13 @@ export default function Footer() {
           </a>
         </div>
 
-        {/* Right: Actions */}
-        <div className="flex items-center space-x-6">
-          {/* Secret Lab Mode link — subtle */}
-          <button
-            onClick={() => navigateTo('lab')}
-            onMouseEnter={() => setCursorType('hover')}
-            onMouseLeave={() => setCursorType('default')}
-            className="text-[9px] font-mono text-muted-text/30 hover:text-primary/70 transition-colors uppercase tracking-widest cursor-none"
-            title="Experimental Projects Lab"
-          >
-            Lab
-          </button>
-
+        {/* Right: Back to top */}
+        <div className="flex items-center">
           <button
             onClick={scrollToTop}
             onMouseEnter={() => setCursorType('hover')}
             onMouseLeave={() => setCursorType('default')}
-            className="w-10 h-10 rounded-full bg-card-bg border border-border text-secondary-text hover:text-primary hover:border-primary/30 flex items-center justify-center transition-colors cursor-none"
+            className="w-10 h-10 rounded-none bg-card-bg border border-border text-secondary-text hover:text-primary hover:border-primary/30 flex items-center justify-center transition-colors cursor-none"
             aria-label="Scroll to top"
           >
             <ArrowUp className="w-4 h-4" />

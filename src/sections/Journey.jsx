@@ -28,9 +28,6 @@ export default function Journey() {
       className="py-24 px-6 relative border-t border-border bg-dark-bg overflow-hidden"
     >
       
-      {/* Decorative background grid elements */}
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(59,130,246,0.01)_1px,transparent_1px),linear-gradient(90deg,rgba(59,130,246,0.01)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
-
       <div className="max-w-5xl mx-auto relative z-10">
         
         {/* Header */}
@@ -71,7 +68,7 @@ export default function Journey() {
                 >
                   
                   {/* Central node glowing marker */}
-                  <div className="absolute left-1/2 transform -translate-x-1/2 w-6 h-6 rounded-full bg-dark-bg border-2 border-primary flex items-center justify-center z-20 shadow-[0_0_8px_rgba(59,130,246,0.6)]">
+                  <div className="absolute left-1/2 transform -translate-x-1/2 w-6 h-6 rounded-full bg-dark-bg border-2 border-primary flex items-center justify-center z-20 shadow-[0_0_8px_rgba(255,255,255,0.2)]">
                     <motion.div 
                       initial={{ scale: 0.5 }}
                       whileInView={{ scale: [0.5, 1.2, 1] }}
@@ -89,10 +86,10 @@ export default function Journey() {
                       transition={{ duration: 0.6, ease: 'easeOut' }}
                       onMouseEnter={() => setCursorType('hover')}
                       onMouseLeave={() => setCursorType('default')}
-                      className="glass-panel p-6 rounded-2xl relative border border-border hover:border-primary/25 hover:shadow-[0_4px_20px_rgba(59,130,246,0.05)] cursor-none"
+                      className="glass-panel p-6 rounded-none relative border border-border hover:border-primary/25 hover:shadow-[0_4px_20px_rgba(255,255,255,0.04)] cursor-none"
                     >
                       {/* Floating tag label */}
-                      <span className="font-mono text-[10px] text-primary bg-primary/10 px-2 py-0.5 border border-primary/25 rounded-md absolute top-4 right-4">
+                      <span className="font-mono text-[10px] text-primary bg-primary/10 px-2 py-0.5 border border-primary/25 rounded-none absolute top-4 right-4">
                         {item.tag}
                       </span>
 

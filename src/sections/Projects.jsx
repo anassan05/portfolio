@@ -18,14 +18,11 @@ export default function Projects() {
   return (
     <section id="projects" className="py-28 px-6 relative border-t border-border bg-dark-bg overflow-hidden">
       
-      {/* Background Radial Glow */}
-      <div className="absolute top-[30%] left-[-10%] w-[500px] h-[500px] rounded-full bg-primary/[0.02] blur-[150px] pointer-events-none" />
-
       <div className="max-w-4xl mx-auto relative z-10">
         
         {/* Header */}
         <div className="text-left mb-16 space-y-4">
-          <span className="font-mono text-xs text-primary uppercase tracking-widest font-semibold bg-primary/5 border border-primary/20 px-3.5 py-1.5 rounded-full inline-block">
+          <span className="font-mono text-xs text-primary uppercase tracking-widest font-semibold bg-primary/5 border border-primary/20 px-3.5 py-1.5 rounded-none inline-block">
             Projects
           </span>
           <h2 className="text-3xl md:text-5xl font-display font-bold text-white tracking-tight">
@@ -44,7 +41,7 @@ export default function Projects() {
               onClick={() => setActiveFilter(cat)}
               onMouseEnter={() => setCursorType('hover')}
               onMouseLeave={() => setCursorType('default')}
-              className={`px-4 py-2 rounded-xl text-xs font-mono tracking-wider transition-all duration-300 relative cursor-none border ${
+              className={`px-4 py-2 rounded-none text-xs font-mono tracking-wider transition-colors duration-200 relative cursor-none border ${
                 activeFilter === cat
                   ? 'bg-primary border-primary text-dark-bg font-bold shadow-lg shadow-primary/25'
                   : 'bg-card-bg/50 border-border text-secondary-text hover:text-white hover:border-primary/30'
@@ -68,7 +65,7 @@ export default function Projects() {
                 transition={{ duration: 0.35 }}
                 onMouseEnter={() => setCursorType('hover')}
                 onMouseLeave={() => setCursorType('default')}
-                className="group p-6 rounded-2xl bg-card-bg/25 border border-border/80 hover:border-primary/25 hover:bg-card-bg/40 transition-all duration-300 flex flex-col sm:flex-row sm:items-start justify-between gap-6 cursor-none"
+                className="group p-6 rounded-none bg-card-bg/25 border border-border/80 hover:border-primary/25 hover:bg-card-bg/40 transition-colors duration-200 flex flex-col sm:flex-row sm:items-start justify-between gap-6 cursor-none"
               >
                 {/* Left side: Title and Uses */}
                 <div className="space-y-3 text-left max-w-xl">

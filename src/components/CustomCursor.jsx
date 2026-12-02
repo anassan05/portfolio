@@ -77,13 +77,13 @@ export default function CustomCursor() {
     switch (cursorType) {
       case 'hover':
         return {
-          dot: { scale: 1.5, backgroundColor: '#3B82F6' },
-          ring: { scale: 2.2, borderColor: '#3B82F6', backgroundColor: 'rgba(59, 130, 246, 0.1)' }
+          dot: { scale: 1.5, backgroundColor: '#F4F4F2' },
+          ring: { scale: 2.2, borderColor: '#F4F4F2', backgroundColor: 'rgba(244, 244, 242, 0.08)' }
         };
       case 'drag':
         return {
-          dot: { scale: 0.5, backgroundColor: '#3B82F6' },
-          ring: { scale: 2.8, borderColor: '#3B82F6', borderStyle: 'dashed' }
+          dot: { scale: 0.5, backgroundColor: '#F4F4F2' },
+          ring: { scale: 2.8, borderColor: '#F4F4F2', borderStyle: 'dashed' }
         };
       case 'pointer':
         return {
@@ -92,8 +92,8 @@ export default function CustomCursor() {
         };
       default:
         return {
-          dot: { scale: 1, backgroundColor: '#3B82F6' },
-          ring: { scale: 1, borderColor: 'rgba(59, 130, 246, 0.35)', backgroundColor: 'transparent' }
+          dot: { scale: 1, backgroundColor: '#F4F4F2' },
+          ring: { scale: 1, borderColor: 'rgba(244, 244, 242, 0.35)', backgroundColor: 'transparent' }
         };
     }
   };

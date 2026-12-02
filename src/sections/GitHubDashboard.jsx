@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Star, GitFork, BookOpen, Terminal, Sparkles, ExternalLink } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { portfolioData } from '../data/portfolioData';
@@ -9,6 +9,7 @@ const repoKey = (repo) => (repo.url || repo.name || '').toLowerCase();
 export default function GitHubDashboard() {
   const { setCursorType } = useApp();
   const { github } = portfolioData;
+  const sectionRef = useRef(null);
   const [liveStats, setLiveStats] = useState(github.stats);
   const [liveRepos, setLiveRepos] = useState(github.pinnedRepos);
   const [liveCommits, setLiveCommits] = useState(github.recentCommits);
@@ -58,6 +59,9 @@ export default function GitHubDashboard() {
 
   // Fetch public GitHub data with portfolioData as the offline/rate-limit fallback.
   useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return undefined;
+
     const fetchGitHubData = async () => {
       if (!github.username) return;
       setIsLoading(true);
@@ -112,7 +116,14 @@ export default function GitHubDashboard() {
       }
     };
 
-    fetchGitHubData();
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      fetchGitHubData();
+    }, { rootMargin: '200px' });
+
+    observer.observe(section);
+    return () => observer.disconnect();
   }, [github, mergeWithPinnedRepos]);
 
   const heatmapGrid = useMemo(() => {
@@ -151,11 +162,8 @@ export default function GitHubDashboard() {
   };
 
   return (
-    <section id="github" className="py-24 px-6 relative border-t border-border bg-dark-bg overflow-hidden">
+    <section id="github" ref={sectionRef} className="py-24 px-6 relative border-t border-border bg-dark-bg overflow-hidden">
       
-      {/* Background decoration */}
-      <div className="absolute top-[30%] right-[-10%] w-[400px] h-[400px] rounded-full bg-primary/[0.01] blur-[150px] pointer-events-none" />
-
       <div className="max-w-7xl mx-auto relative z-10">
         
         {/* Header */}

@@ -50,59 +50,31 @@ function AnimatedNumber({ value, duration = 1500 }) {
 
 export default function Stats() {
   const { github, projects } = portfolioData;
-  const [githubStats, setGithubStats] = useState(github.stats);
-
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const [userRes, reposRes] = await Promise.all([
-          fetch(`https://api.github.com/users/${github.username}`),
-          fetch(`https://api.github.com/users/${github.username}/repos?per_page=100&type=owner`)
-        ]);
-
-        if (!userRes.ok || !reposRes.ok) return;
-
-        const userData = await userRes.json();
-        const reposData = await reposRes.json();
-
-        setGithubStats({
-          ...github.stats,
-          followers: userData.followers,
-          repos: userData.public_repos,
-          stars: reposData.reduce((total, repo) => total + repo.stargazers_count, 0)
-        });
-      } catch (err) {
-        console.warn('Unable to sync GitHub stats. Showing verified resume fallback data.', err);
-      }
-    };
-
-    fetchStats();
-  }, [github]);
 
   const stats = [
     {
       id: 'followers',
       label: 'GitHub Followers',
-      value: githubStats.followers,
+      value: github.stats.followers,
       suffix: '',
       icon: Users,
-      description: 'Live public GitHub profile count'
+      description: 'Public profile snapshot'
     },
     {
       id: 'stars',
       label: 'GitHub Stars',
-      value: githubStats.stars,
+      value: github.stats.stars,
       suffix: '',
       icon: Star,
-      description: 'Total stars across public repositories'
+      description: 'Stars across public repositories'
     },
     {
       id: 'open-source',
       label: 'Public Repositories',
-      value: githubStats.repos,
+      value: github.stats.repos,
       suffix: '',
       icon: FolderOpen,
-      description: 'Live public repositories on GitHub'
+      description: 'Public repositories'
     },
     {
       id: 'projects',
@@ -130,7 +102,7 @@ export default function Stats() {
                 className="glass-panel glass-panel-hover p-6 rounded-2xl text-left group cursor-default"
               >
                 <div className="flex items-start justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary group-hover:bg-primary/20 group-hover:scale-105 transition-all duration-300">
+                  <div className="w-10 h-10 rounded-none bg-primary/10 border border-primary/20 flex items-center justify-center text-primary group-hover:bg-primary/15 transition-colors duration-200">
                     <Icon className="w-5 h-5" />
                   </div>
                 </div>
